@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Security: `--json` output no longer includes the text of invalid lines (it could contain a secret); only line numbers are reported
+- Added Code of Conduct, security policy and pull request template
+
 ## 0.2.0
 
 - New `--fix` (`-f`) option: appends missing keys to the env file using the example's values, or creates the env file if it doesn't exist. Existing values are never changed.
