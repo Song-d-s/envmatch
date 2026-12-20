@@ -60,7 +60,7 @@ export function parseEnv(text) {
       }
       value = body.slice(0, close);
       if (quote === '"') {
-        value = value.replace(/\\n/g, '\n').replace(/\\"/g, '"');
+        value = value.replace(/\\([n"\\])/g, (_, c) => (c === 'n' ? '\n' : c));
       }
     } else {
       const hash = rest.search(/\s#/);

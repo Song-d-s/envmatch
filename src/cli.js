@@ -1,7 +1,8 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, appendFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { parseEnv } from './parse.js';
 import { compareEnv } from './compare.js';
+import { formatValue } from './format.js';
 
 const HELP = `envmatch - check that your .env matches .env.example
 
@@ -12,7 +13,9 @@ Options:
   -e, --env <file>       env file to check            (default: .env)
   -x, --example <file>   example file to check against (default: .env.example)
   -s, --strict           also fail on extra keys and empty values
-  -j, --json             print the result as JSON
+  -f, --fix              add missing keys to the env file, using the
+                         example's values (creates the env file if needed)
+  -j, --json           print the result as JSON
   -q, --quiet            print nothing, only set the exit code
   -h, --help             show this help
   -v, --version          show the version
@@ -32,6 +35,7 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, ve
         env: { type: 'string', short: 'e', default: '.env' },
         example: { type: 'string', short: 'x', default: '.env.example' },
         strict: { type: 'boolean', short: 's', default: false },
+        fix: { type: 'boolean', short: 'f', default: false },
         json: { type: 'boolean', short: 'j', default: false },
         quiet: { type: 'boolean', short: 'q', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -54,7 +58,13 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, ve
   }
 
   const files = {};
+  const envExists = existsSync(args.env);
   for (const [label, path] of [['env', args.env], ['example', args.example]]) {
+    if (label === 'env' && !envExists && args.fix) {
+      // --fix on a fresh checkout: start from an empty env file.
+      files.env = { vars: new Map(), invalid: [] };
+      continue;
+    }
     if (!existsSync(path)) {
       stderr.write(`envmatch: cannot find ${path}\n`);
       return 2;
@@ -67,7 +77,35 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, ve
     }
   }
 
-  const result = compareEnv(files.env.vars, files.example.vars);
+  let result = compareEnv(files.env.vars, files.example.vars);
+
+  let fixed = [];
+  if (args.fix && (result.missing.length > 0 || !envExists)) {
+    const lines = result.missing.map(
+      (k) => `${k}=${formatValue(files.example.vars.get(k))}`,
+    );
+    try {
+      if (envExists) {
+        const current = readFileSync(args.env, 'utf8');
+        const sep = current === '' ? '' : current.endsWith('\n') ? '\n' : '\n\n';
+        appendFileSync(
+          args.env,
+          `${sep}# Added by envmatch from ${args.example}\n${lines.join('\n')}\n`,
+        );
+      } else {
+        writeFileSync(
+          args.env,
+          `# Created by envmatch from ${args.example}\n${lines.join('\n')}${lines.length ? '\n' : ''}`,
+        );
+      }
+    } catch (err) {
+      stderr.write(`envmatch: cannot write ${args.env}: ${err.message}\n`);
+      return 2;
+    }
+    for (const k of result.missing) files.env.vars.set(k, files.example.vars.get(k));
+    fixed = result.missing;
+    result = compareEnv(files.env.vars, files.example.vars);
+  }
   const failed =
     result.missing.length > 0 ||
     (args.strict && (result.extra.length > 0 || result.empty.length > 0));
@@ -83,6 +121,7 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, ve
           env: args.env,
           example: args.example,
           ...result,
+          fixed,
           invalid: {
             env: files.env.invalid,
             example: files.example.invalid,
@@ -109,6 +148,11 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, ve
     for (const k of keys) lines.push(`  - ${k}`);
   };
 
+  if (args.fix && !envExists) lines.push(green(`Created ${args.env} from ${args.example}`));
+  section(`Added to ${args.env}`, fixed, green);
+  if (fixed.length > 0) {
+    lines.push(dim(`  Values were copied from ${args.example}: replace any placeholders.`));
+  }
   section(`Missing in ${args.env}`, result.missing, red);
   section(`Not in ${args.example}`, result.extra, args.strict ? red : yellow);
   section(`Empty in ${args.env}`, result.empty, args.strict ? red : yellow);
