@@ -122,9 +122,10 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, ve
           example: args.example,
           ...result,
           fixed,
+          // Line numbers only: an invalid line may still contain a secret.
           invalid: {
-            env: files.env.invalid,
-            example: files.example.invalid,
+            env: files.env.invalid.map(({ line }) => ({ line })),
+            example: files.example.invalid.map(({ line }) => ({ line })),
           },
         },
         null,
