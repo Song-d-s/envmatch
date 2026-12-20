@@ -1,0 +1,33 @@
+name: envmatch
+description: Check that an env file matches .env.example (missing, extra and empty keys)
+author: rakshitGit99
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  env:
+    description: env file to check
+    required: false
+    default: .env
+  example:
+    description: example file to check against
+    required: false
+    default: .env.example
+  strict:
+    description: also fail on extra keys and empty values ("true" or "false")
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ENVMATCH_ENV: ${{ inputs.env }}
+        ENVMATCH_EXAMPLE: ${{ inputs.example }}
+        ENVMATCH_STRICT: ${{ inputs.strict }}
+      run: |
+        args=(--env "$ENVMATCH_ENV" --example "$ENVMATCH_EXAMPLE")
+        if [ "$ENVMATCH_STRICT" = "true" ]; then args+=(--strict); fi
+        node "$GITHUB_ACTION_PATH/bin/envmatch.js" "${args[@]}"

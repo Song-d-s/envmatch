@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- New `--fix` (`-f`) option: appends missing keys to the env file using the example's values, or creates the env file if it doesn't exist. Existing values are never changed.
+- New GitHub Action (`uses: rakshitGit99/envmatch@v0.2.0`)
+- Parser: `\\` inside double-quoted values now reads as a single backslash
+- `--json` output includes a `fixed` list
+- Added CONTRIBUTING guide and issue templates
+
 ## 0.1.0
 
 - First release: compare `.env` with `.env.example` and report missing, extra and empty keys

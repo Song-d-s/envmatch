@@ -8,7 +8,8 @@
 
 - Zero dependencies
 - Understands real dotenv syntax: `export`, quotes, inline comments, multi-line values
-- Clear exit codes for scripts and CI
+- `--fix` adds missing keys for you, or creates `.env` on a fresh checkout
+- Clear exit codes for scripts and CI, plus a ready-made GitHub Action
 - JSON output for tooling
 
 ```console
@@ -49,6 +50,7 @@ envmatch                              # compare .env with .env.example
 envmatch -e .env.local                # check a different env file
 envmatch -x config/.env.template      # use a different example file
 envmatch --strict                     # also fail on extra and empty keys
+envmatch --fix                        # add missing keys to .env (or create it)
 envmatch --json                       # machine-readable output
 ```
 
@@ -57,6 +59,7 @@ envmatch --json                       # machine-readable output
 | `--env <file>` | `-e` | env file to check | `.env` |
 | `--example <file>` | `-x` | example file to check against | `.env.example` |
 | `--strict` | `-s` | also fail on extra keys and empty values | off |
+| `--fix` | `-f` | add missing keys to the env file using the example's values; creates the file if needed | off |
 | `--json` | `-j` | print the result as JSON | off |
 | `--quiet` | `-q` | print nothing, only set the exit code | off |
 | `--help` | `-h` | show help | |
@@ -79,6 +82,32 @@ Lines that aren't valid `KEY=value` assignments are reported as warnings, with t
 | `0` | everything matches |
 | `1` | keys are missing (or, with `--strict`, extra or empty keys were found) |
 | `2` | usage error, or a file could not be found or read |
+
+### Fixing a stale `.env`
+
+```console
+$ npx @rakshitgit99/envmatch --fix
+Added to .env (2):
+  - STRIPE_SECRET_KEY
+  - REDIS_URL
+  Values were copied from .env.example: replace any placeholders.
+✓ .env matches .env.example (6 keys)
+```
+
+`--fix` only **appends** missing keys (under a `# Added by envmatch` comment). It never changes or removes the values you already have. On a fresh clone with no `.env`, it creates one from `.env.example`.
+
+## GitHub Action
+
+```yaml
+- uses: actions/checkout@v4
+- uses: rakshitGit99/envmatch@v0.2.0
+  with:
+    env: .env.ci            # default: .env
+    example: .env.example   # default: .env.example
+    strict: 'true'          # default: 'false'
+```
+
+The step fails if any key is missing (or, with `strict`, if there are extra or empty keys). It uses the Node.js that GitHub runners already have.
 
 ## Recipes
 
@@ -120,7 +149,7 @@ const { missing, extra, empty } = compareEnv(env, example);
 
 ## Contributing
 
-Issues and pull requests are welcome. To run the tests:
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To run the tests:
 
 ```bash
 npm test
