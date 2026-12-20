@@ -1,6 +1,7 @@
 # envmatch
 
 [![CI](https://github.com/rakshitGit99/envmatch/actions/workflows/ci.yml/badge.svg)](https://github.com/rakshitGit99/envmatch/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@rakshitgit99/envmatch.svg)](https://www.npmjs.com/package/@rakshitgit99/envmatch)
 [![license](https://img.shields.io/github/license/rakshitGit99/envmatch.svg)](LICENSE)
 
 **Check that your `.env` matches `.env.example`.** Catch missing, extra and empty environment variables before they break your app: on your machine, in a git hook, or in CI.
@@ -11,7 +12,7 @@
 - JSON output for tooling
 
 ```console
-$ npx github:rakshitGit99/envmatch
+$ npx @rakshitgit99/envmatch
 Missing in .env (2):
   - STRIPE_SECRET_KEY
   - REDIS_URL
@@ -25,19 +26,19 @@ Someone adds `REDIS_URL` to `.env.example` and the app needs it. Your teammate p
 
 ## Install
 
-Run it straight from GitHub, no install needed:
+Run it without installing:
 
 ```bash
-npx github:rakshitGit99/envmatch
+npx @rakshitgit99/envmatch
 ```
 
 Or add it to your project as a dev dependency:
 
 ```bash
-npm install --save-dev github:rakshitGit99/envmatch
+npm install --save-dev @rakshitgit99/envmatch
 ```
 
-Then use `npx envmatch` inside that project. (An npm registry release is coming soon.)
+Then run `npx envmatch` inside that project (the command is just `envmatch`).
 
 Requires Node.js 18.11 or newer.
 
@@ -96,7 +97,7 @@ Lines that aren't valid `KEY=value` assignments are reported as warnings, with t
 
 ```yaml
 - run: printenv | grep -E '^(DATABASE_URL|REDIS_URL|API_KEY)=' > .env.ci
-- run: npx github:rakshitGit99/envmatch -e .env.ci --strict
+- run: npx @rakshitgit99/envmatch -e .env.ci --strict
 ```
 
 **Git hook** (with husky or similar):
@@ -109,7 +110,7 @@ npx envmatch --quiet || echo "Your .env is out of date with .env.example"
 
 ```js
 import { readFileSync } from 'node:fs';
-import { parseEnv, compareEnv } from 'envmatch';
+import { parseEnv, compareEnv } from '@rakshitgit99/envmatch';
 
 const env = parseEnv(readFileSync('.env', 'utf8')).vars;
 const example = parseEnv(readFileSync('.env.example', 'utf8')).vars;

@@ -1,5 +1,5 @@
 {
-  "name": "envmatch",
+  "name": "@rakshitgit99/envmatch",
   "version": "0.1.0",
   "description": "Check that your .env matches .env.example: catch missing, extra and empty keys locally and in CI",
   "type": "module",
@@ -37,5 +37,8 @@
   },
   "homepage": "https://github.com/rakshitGit99/envmatch#readme",
   "author": "rakshitGit99",
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }
