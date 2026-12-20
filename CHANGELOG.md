@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - Security: `--json` output no longer includes the text of invalid lines (it could contain a secret); only line numbers are reported
 - Added Code of Conduct, security policy and pull request template

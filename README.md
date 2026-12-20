@@ -100,7 +100,7 @@ Added to .env (2):
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: rakshitGit99/envmatch@v0.2.0
+- uses: rakshitGit99/envmatch@v0.2.1
   with:
     env: .env.ci            # default: .env
     example: .env.example   # default: .env.example
