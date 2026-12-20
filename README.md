@@ -1,0 +1,127 @@
+# envmatch
+
+[![CI](https://github.com/rakshitGit99/envmatch/actions/workflows/ci.yml/badge.svg)](https://github.com/rakshitGit99/envmatch/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/envmatch.svg)](https://www.npmjs.com/package/envmatch)
+[![license](https://img.shields.io/npm/l/envmatch.svg)](LICENSE)
+
+**Check that your `.env` matches `.env.example`.** Catch missing, extra and empty environment variables before they break your app: on your machine, in a git hook, or in CI.
+
+- Zero dependencies
+- Understands real dotenv syntax: `export`, quotes, inline comments, multi-line values
+- Clear exit codes for scripts and CI
+- JSON output for tooling
+
+```console
+$ npx envmatch
+Missing in .env (2):
+  - STRIPE_SECRET_KEY
+  - REDIS_URL
+Not in .env.example (1):
+  - OLD_API_TOKEN
+```
+
+## Why
+
+Someone adds `REDIS_URL` to `.env.example` and the app needs it. Your teammate pulls, runs the app, and gets a confusing crash 20 minutes later. `envmatch` tells them right away which variables are missing.
+
+## Install
+
+```bash
+npm install --save-dev envmatch
+```
+
+Or run it without installing:
+
+```bash
+npx envmatch
+```
+
+Requires Node.js 18.11 or newer.
+
+## Usage
+
+```bash
+envmatch                              # compare .env with .env.example
+envmatch -e .env.local                # check a different env file
+envmatch -x config/.env.template      # use a different example file
+envmatch --strict                     # also fail on extra and empty keys
+envmatch --json                       # machine-readable output
+```
+
+| Option | Short | Description | Default |
+|---|---|---|---|
+| `--env <file>` | `-e` | env file to check | `.env` |
+| `--example <file>` | `-x` | example file to check against | `.env.example` |
+| `--strict` | `-s` | also fail on extra keys and empty values | off |
+| `--json` | `-j` | print the result as JSON | off |
+| `--quiet` | `-q` | print nothing, only set the exit code | off |
+| `--help` | `-h` | show help | |
+| `--version` | `-v` | show version | |
+
+### What it checks
+
+| Check | Meaning | Fails by default? |
+|---|---|---|
+| **Missing** | key is in `.env.example` but not in `.env` | yes |
+| **Extra** | key is in `.env` but not in `.env.example` | only with `--strict` |
+| **Empty** | key is empty in `.env` but has a value in `.env.example` | only with `--strict` |
+
+Lines that aren't valid `KEY=value` assignments are reported as warnings, with their line numbers.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | everything matches |
+| `1` | keys are missing (or, with `--strict`, extra or empty keys were found) |
+| `2` | usage error, or a file could not be found or read |
+
+## Recipes
+
+**Check before starting your app** (`package.json`):
+
+```json
+{
+  "scripts": {
+    "predev": "envmatch",
+    "dev": "node server.js"
+  }
+}
+```
+
+**Make sure `.env.example` lists every variable your CI uses** (GitHub Actions):
+
+```yaml
+- run: printenv | grep -E '^(DATABASE_URL|REDIS_URL|API_KEY)=' > .env.ci
+- run: npx envmatch -e .env.ci --strict
+```
+
+**Git hook** (with husky or similar):
+
+```bash
+npx envmatch --quiet || echo "Your .env is out of date with .env.example"
+```
+
+## Use it as a library
+
+```js
+import { readFileSync } from 'node:fs';
+import { parseEnv, compareEnv } from 'envmatch';
+
+const env = parseEnv(readFileSync('.env', 'utf8')).vars;
+const example = parseEnv(readFileSync('.env.example', 'utf8')).vars;
+
+const { missing, extra, empty } = compareEnv(env, example);
+```
+
+## Contributing
+
+Issues and pull requests are welcome. To run the tests:
+
+```bash
+npm test
+```
+
+## License
+
+[MIT](LICENSE)

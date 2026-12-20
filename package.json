@@ -1,0 +1,41 @@
+{
+  "name": "envmatch",
+  "version": "0.1.0",
+  "description": "Check that your .env matches .env.example: catch missing, extra and empty keys locally and in CI",
+  "type": "module",
+  "bin": {
+    "envmatch": "bin/envmatch.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.11"
+  },
+  "keywords": [
+    "dotenv",
+    "env",
+    "env-example",
+    "environment-variables",
+    "cli",
+    "ci",
+    "validation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rakshitGit99/envmatch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rakshitGit99/envmatch/issues"
+  },
+  "homepage": "https://github.com/rakshitGit99/envmatch#readme",
+  "author": "rakshitGit99",
+  "license": "MIT"
+}
