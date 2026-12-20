@@ -18,3 +18,31 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+
+  action:
+    # Runs the repo's own GitHub Action against sample files.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create matching sample files
+        run: |
+          printf 'A=1\nB=2\n' > sample.env
+          printf 'A=\nB=\n' > sample.env.example
+      - name: Action passes when files match
+        uses: ./
+        with:
+          env: sample.env
+          example: sample.env.example
+          strict: 'true'
+      - name: Action fails when a key is missing
+        id: mismatch
+        continue-on-error: true
+        uses: ./
+        with:
+          env: sample.env
+          example: .github/fixtures/missing.env.example
+      - name: Check the mismatch was caught
+        if: steps.mismatch.outcome != 'failure'
+        run: |
+          echo "Expected the action to fail on a missing key"
+          exit 1
