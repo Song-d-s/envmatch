@@ -95,6 +95,14 @@ test('--help and --version', () => {
   assert.equal(capture(['-v']).out, '1.2.3\n');
 });
 
+test('--json never includes the text of invalid lines', () => {
+  const env = write('leak.env', 'A=1\nAPI_KEY: sk-secret-123');
+  const ex = write('leak.example', 'A=');
+  const r = capture(['-e', env, '-x', ex, '--json']);
+  assert.doesNotMatch(r.out, /sk-secret-123/);
+  assert.deepEqual(JSON.parse(r.out).invalid.env, [{ line: 2 }]);
+});
+
 test('warns about invalid lines', () => {
   const env = write('bad.env', 'A=1\noops');
   const ex = write('bad.example', 'A=');
